@@ -8,11 +8,18 @@ public class Main {
 
                 String input = scanner.nextLine();
 
-                String[] parts = input.split(" ");
-
-                if (parts[0].equals("exit")) {
-                     break;
+                // exit
+                if (input.startsWith("exit")) {
+                    break;
                 }
+
+                // echo
+                if (input.startsWith("echo ")) {
+                    System.out.println(input.substring(5));
+                    continue;
+                }
+
+                // invalid command
                 System.err.println(input + ": command not found");
             }
         }
