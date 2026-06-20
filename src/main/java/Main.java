@@ -8,7 +8,12 @@ public class Main {
 
                 String input = scanner.nextLine();
 
-                System.out.println(input + ": command not found");
+                String[] parts = input.split(" ");
+
+                if (parts[0].equals("exit")) {
+                     break;
+                }
+                System.err.println(input + ": command not found");
             }
         }
     }
