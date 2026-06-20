@@ -1,4 +1,5 @@
 import java.io.File;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
@@ -9,36 +10,22 @@ public class Main {
 
                 String input = scanner.nextLine();
 
-                // exit
                 if (input.equals("exit") || input.equals("exit 0")) {
                     break;
                 }
 
-                // echo
                 if (input.startsWith("echo ")) {
                     System.out.println(input.substring(5));
                     continue;
                 }
 
-                // type
                 if (input.startsWith("type ")) {
                     String cmd = input.substring(5);
 
                     if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type")) {
                         System.out.println(cmd + " is a shell builtin");
                     } else {
-                        String pathEnv = System.getenv("PATH");
-                        String[] paths = pathEnv.split(":");
-
-                        String executablePath = null;
-
-                        for (String path : paths) {
-                            File file = new File(path, cmd);
-                            if (file.exists() && file.canExecute()) {
-                                executablePath = file.getAbsolutePath();
-                                break;
-                            }
-                        }
+                        String executablePath = findExecutable(cmd);
 
                         if (executablePath != null) {
                             System.out.println(cmd + " is " + executablePath);
@@ -50,8 +37,34 @@ public class Main {
                     continue;
                 }
 
-                System.err.println(input + ": command not found");
+                String[] parts = input.split(" ");
+                String command = parts[0];
+
+                String executablePath = findExecutable(command);
+
+                if (executablePath != null) {
+                    ProcessBuilder pb = new ProcessBuilder(Arrays.asList(parts));
+                    Process process = pb.start();
+                    process.getInputStream().transferTo(System.out);
+                    process.waitFor();
+                } else {
+                    System.err.println(input + ": command not found");
+                }
             }
         }
+    }
+
+    static String findExecutable(String command) {
+        String[] paths = System.getenv("PATH").split(":");
+
+        for (String path : paths) {
+            File file = new File(path, command);
+
+            if (file.exists() && file.canExecute()) {
+                return file.getAbsolutePath();
+            }
+        }
+
+        return null;
     }
 }
