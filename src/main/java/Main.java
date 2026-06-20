@@ -1,3 +1,4 @@
+import java.io.File;
 import java.util.Scanner;
 
 public class Main {
@@ -9,7 +10,7 @@ public class Main {
                 String input = scanner.nextLine();
 
                 // exit
-                if (input.startsWith("exit")) {
+                if (input.equals("exit") || input.equals("exit 0")) {
                     break;
                 }
 
@@ -26,13 +27,29 @@ public class Main {
                     if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type")) {
                         System.out.println(cmd + " is a shell builtin");
                     } else {
-                        System.out.println(cmd + ": not found");
+                        String pathEnv = System.getenv("PATH");
+                        String[] paths = pathEnv.split(":");
+
+                        String executablePath = null;
+
+                        for (String path : paths) {
+                            File file = new File(path, cmd);
+                            if (file.exists() && file.canExecute()) {
+                                executablePath = file.getAbsolutePath();
+                                break;
+                            }
+                        }
+
+                        if (executablePath != null) {
+                            System.out.println(cmd + " is " + executablePath);
+                        } else {
+                            System.out.println(cmd + ": not found");
+                        }
                     }
 
                     continue;
                 }
 
-                // invalid command
                 System.err.println(input + ": command not found");
             }
         }
