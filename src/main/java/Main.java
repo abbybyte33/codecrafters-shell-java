@@ -3,26 +3,38 @@ import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) throws Exception {
         try (Scanner scanner = new Scanner(System.in)) {
+
             while (true) {
                 System.out.print("$ ");
 
                 String input = scanner.nextLine();
 
+                // exit
                 if (input.equals("exit") || input.equals("exit 0")) {
                     break;
                 }
 
+                // echo
                 if (input.startsWith("echo ")) {
                     System.out.println(input.substring(5));
                     continue;
                 }
 
+                // pwd
+                if (input.equals("pwd")) {
+                    System.out.println(System.getProperty("user.dir"));
+                    continue;
+                }
+
+                // type
                 if (input.startsWith("type ")) {
                     String cmd = input.substring(5);
 
-                    if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type")) {
+                    if (cmd.equals("echo") || cmd.equals("exit")
+                            || cmd.equals("type") || cmd.equals("pwd")) {
                         System.out.println(cmd + " is a shell builtin");
                     } else {
                         String executablePath = findExecutable(cmd);
@@ -37,6 +49,7 @@ public class Main {
                     continue;
                 }
 
+                // external commands
                 String[] parts = input.split(" ");
                 String command = parts[0];
 
