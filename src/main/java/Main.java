@@ -27,13 +27,18 @@ public class Main {
                 String[] parts = input.split(" ", 2);
                 String command = parts[0];
 
+                // exit
                 if (command.equals("exit")) {
 
-                    if (parts.length == 1 || (parts.length > 1 && parts[1].equals("0"))) {
+                    if (parts.length == 1 ||
+                            (parts.length > 1 && parts[1].equals("0"))) {
                         break;
                     }
 
-                } else if (command.equals("echo")) {
+                }
+
+                // echo
+                else if (command.equals("echo")) {
 
                     if (parts.length > 1) {
                         System.out.println(parts[1]);
@@ -41,29 +46,76 @@ public class Main {
                         System.out.println();
                     }
 
-                } else if (command.equals("pwd")) {
+                }
+
+                // pwd
+                else if (command.equals("pwd")) {
 
                     System.out.println(currentDirectory.getCanonicalPath());
 
-                } else if (command.equals("cd")) {
+                }
+
+                // cd
+                else if (command.equals("cd")) {
 
                     if (parts.length > 1) {
 
-                        String path = parts[1];
-                        File newDirectory = new File(path);
+                        String originalPath = parts[1];
+                        String path = originalPath;
 
-                        if (!newDirectory.isAbsolute()) {
-                            newDirectory = new File(currentDirectory, path);
+                        // ~ support
+                        if (path.equals("~")) {
+
+                            path = System.getenv("HOME");
+
+                        } else if (path.startsWith("~/")) {
+
+                            path = System.getenv("HOME") + path.substring(1);
+
                         }
 
-                        if (newDirectory.exists() && newDirectory.isDirectory()) {
-                            currentDirectory = newDirectory.getCanonicalFile();
+                        File newDirectory;
+
+                        // absolute vs relative
+                        if (path.startsWith("/")) {
+
+                            newDirectory = new File(path);
+
                         } else {
-                            System.out.println("cd: " + path + ": No such file or directory");
+
+                            newDirectory = new File(currentDirectory, path);
+
+                        }
+
+                        try {
+
+                            newDirectory = newDirectory.getCanonicalFile();
+
+                            if (newDirectory.exists() &&
+                                    newDirectory.isDirectory()) {
+
+                                currentDirectory = newDirectory;
+
+                            } else {
+
+                                System.out.println(
+                                        "cd: " + originalPath +
+                                                ": No such file or directory");
+
+                            }
+
+                        } catch (IOException e) {
+
+                            System.out.println(
+                                    "cd: " + originalPath +
+                                            ": No such file or directory");
+
                         }
                     }
+                }
 
-                } else if (command.equals("type")) {
+                // type
+                else if (command.equals("type")) {
 
                     if (parts.length > 1) {
 
@@ -82,14 +134,22 @@ public class Main {
                             File executable = findExecutable(arg);
 
                             if (executable != null) {
-                                System.out.println(arg + " is " + executable.getAbsolutePath());
+
+                                System.out.println(
+                                        arg + " is " +
+                                                executable.getAbsolutePath());
+
                             } else {
+
                                 System.out.println(arg + ": not found");
+
                             }
                         }
                     }
+                }
 
-                } else {
+                // external commands
+                else {
 
                     File executable = findExecutable(command);
 
@@ -110,7 +170,9 @@ public class Main {
                             process.waitFor();
 
                         } catch (Exception e) {
+
                             System.err.println(command + ": command failed");
+
                         }
 
                     } else {
@@ -136,7 +198,9 @@ public class Main {
             File file = new File(dir, command);
 
             if (file.exists() && file.canExecute()) {
+
                 return file;
+
             }
         }
 
